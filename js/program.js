@@ -19,17 +19,17 @@ const BLEND = 4;          // с, плавная смена множителя м
 
 // Интервалы по 3 минуты: множитель к базовой скорости
 const INTERVALS = [
-  { mult: 0.85, label: 'Разминка' },
-  { mult: 0.95, label: 'Темп' },
-  { mult: 1.0, label: 'Быстрее' },
-  { mult: 1.05, label: 'Быстро' },
-  { mult: 0.75, label: 'Отдых' },
-  { mult: 1.05, label: 'Быстро' },
-  { mult: 1.1, label: 'Максимум' },
-  { mult: 0.75, label: 'Отдых' },
+  { mult: 0.85, label: 'warmup' },
+  { mult: 0.95, label: 'tempo' },
+  { mult: 1.0, label: 'faster' },
+  { mult: 1.05, label: 'fast' },
+  { mult: 0.75, label: 'rest' },
+  { mult: 1.05, label: 'fast' },
+  { mult: 1.1, label: 'peak' },
+  { mult: 0.75, label: 'rest' },
 ];
 const REPEAT_FROM = 5; // после первого круга повторяем «быстро → максимум → отдых»
-const FINISH_STAGE = { mult: 1.1, label: 'Финишный рывок' };
+const FINISH_STAGE = { mult: 1.1, label: 'finish' };
 
 // Базовая скорость: ступенька каждые STEP_EVERY секунд, без рывков
 export function baseSpeed(t) {
@@ -53,11 +53,11 @@ function stageAt(t, duration) {
 }
 
 // Состояние программы в момент t (секунды от старта).
-// Возвращает { speed, level, label, nextIn }:
+// Возвращает { speed, level, label, nextIn }; label — ключ этапа для перевода в интерфейсе:
 //   speed — м/с, level — 0…1 для полосы на экране, nextIn — секунд до смены этапа или null.
 export function programAt(t, { mode = 'training', duration = 300 } = {}) {
   const base = baseSpeed(t);
-  let mult = 1, label = 'Разгон', nextIn = null;
+  let mult = 1, label = 'ramp', nextIn = null;
   if (mode === 'training' && duration > 300) {
     const cur = stageAt(t, duration);
     mult = cur.mult; label = cur.label; nextIn = Math.max(0, cur.end - t);
@@ -66,7 +66,7 @@ export function programAt(t, { mode = 'training', duration = 300 } = {}) {
       mult = prev.mult + (cur.mult - prev.mult) * ((t - cur.start) / BLEND);
     }
   } else if (base >= MAX_SPEED) {
-    label = 'Максимум';
+    label = 'max';
   }
   const speed = base * mult;
   const level = Math.max(0, Math.min(1, (speed - START_SPEED * 0.75) / (MAX_SPEED * 1.1 - START_SPEED * 0.75)));

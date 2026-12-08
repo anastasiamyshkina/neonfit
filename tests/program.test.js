@@ -18,18 +18,19 @@ test('5 минут: скорость только растёт', () => {
   assert.ok(programAt(299, { duration: 300 }).speed > START_SPEED + 20);
 });
 
-test('20 минут: интервалы по 3 минуты, есть отдых, последняя минута — финишный рывок', () => {
-  const at = (t) => programAt(t, { duration: 1200 });
-  assert.equal(at(60).label, 'Разминка');
-  assert.equal(at(200).label, 'Темп');
-  assert.equal(at(13 * 60).label, 'Отдых');
-  assert.equal(at(1150).label, 'Финишный рывок');
+test('15 минут: интервалы по 3 минуты, есть отдых, последняя минута — финишный рывок', () => {
+  const at = (t) => programAt(t, { duration: 900 });
+  assert.equal(at(60).label, 'warmup');
+  assert.equal(at(200).label, 'tempo');
+  assert.equal(at(13 * 60).label, 'rest');
+  assert.equal(at(850).label, 'finish');
   assert.ok(at(13 * 60).speed < at(11 * 60).speed, 'в отдыхе медленнее');
+  assert.equal(programAt(100, { duration: 120 }).label, 'ramp', 'короткие тренировки — просто разгон');
   assert.ok(at(13 * 60).nextIn > 0);
 });
 
 test('скорость меняется плавно, без рывков за кадр', () => {
-  for (const duration of [300, 600, 900, 1200]) {
+  for (const duration of [120, 180, 300, 600, 900]) {
     let prev = programAt(0, { duration }).speed;
     for (let t = 1 / 60; t < duration; t += 1 / 60) {
       const cur = programAt(t, { duration }).speed;

@@ -4,6 +4,7 @@ import { MotionDetector } from './motion.js';
 import { Sound } from './audio.js';
 import { CHARACTERS } from './characters.js';
 import { dailyMinutes, weeklyMinutes, summary, mergeHistory } from './progress.js';
+import { t, setLang, applyI18n, plural } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const settings = loadSettings();
@@ -23,25 +24,40 @@ let resultsSaved = false;
 // Главный экран: кнопка «Играть» и четыре карточки-сводки. Клик по карточке
 // открывает раздел целиком поверх экрана (#sheet).
 const MODE_INFO = {
-  training: { name: 'Тренировка', icon: 'i-dumbbell', thumb: 'thumb-2' },
-  classic: { name: 'Быстрый забег', icon: 'i-bolt', thumb: 'thumb-1' },
+  training: { icon: 'i-dumbbell', thumb: 'thumb-2' },
+  classic: { icon: 'i-bolt', thumb: 'thumb-1' },
 };
-const CHAR_DESC = { guy: 'Худи, джоггеры, кроссовки', girl: 'Светлая куртка, топ, широкие карго' };
+
+// Выделить выбранные кнопки во всех группах data-key (их бывает несколько на одну настройку)
+function syncChoices() {
+  document.querySelectorAll('[data-key]').forEach((group) => {
+    group.querySelectorAll('[data-val]').forEach((b) => b.classList.toggle('on', String(settings[group.dataset.key]) === b.dataset.val));
+  });
+}
 
 function initMenu() {
+  setLang(settings.lang);
   // Группы выбора: контейнер с data-key, внутри кнопки с data-val
-  document.querySelectorAll('#sheet [data-key]').forEach((group) => {
+  document.querySelectorAll('[data-key]').forEach((group) => {
     const key = group.dataset.key;
-    const buttons = group.querySelectorAll('[data-val]');
-    buttons.forEach((b) => {
-      b.classList.toggle('on', String(settings[key]) === b.dataset.val);
+    group.querySelectorAll('[data-val]').forEach((b) => {
       b.onclick = () => {
         settings[key] = isNaN(+b.dataset.val) ? b.dataset.val : +b.dataset.val;
-        buttons.forEach((x) => x.classList.toggle('on', x === b));
-        updateMenu(); saveSettings();
+        if (key === 'lang') setLang(settings.lang);
+        closeSwitches();
+        saveSettings(); updateMenu();
       };
     });
   });
+  // Переключатели вверху справа: открыть/закрыть список
+  document.querySelectorAll('.switch-btn').forEach((b) => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const sw = b.parentElement, open = !sw.classList.contains('open');
+      closeSwitches(); sw.classList.toggle('open', open);
+    };
+  });
+  document.addEventListener('click', closeSwitches);
   document.querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => openSheet(b.dataset.open); });
   $('#sheet-close').onclick = closeSheet;
   $('#sheet').onclick = (e) => { if (e.target.id === 'sheet') closeSheet(); };
@@ -61,7 +77,7 @@ function initMenu() {
   $('#import-file').onchange = importHistory;
   $('#btn-clear').onclick = clearHistory;
 
-  $('#btn-pause').onclick = () => pause('Пауза');
+  $('#btn-pause').onclick = () => pause(t('pause.title'));
   $('#sens').value = settings.sens; $('#sens-val').textContent = settings.sens.toFixed(1);
   $('#sens').oninput = (e) => {
     settings.sens = +e.target.value; $('#sens-val').textContent = settings.sens.toFixed(1);
@@ -71,9 +87,9 @@ function initMenu() {
   $('#sound').onchange = (e) => { settings.sound = e.target.checked; sound.setEnabled(settings.sound); saveSettings(); updateSummaries(); };
   $('#weight').value = settings.weight;
   $('#weight').onchange = (e) => { settings.weight = +e.target.value || 65; saveSettings(); updateMenu(); };
-  const start = () => { closeSheet(); $('#menu-error').classList.add('hidden'); startSetup(); };
-  $('#btn-start').onclick = start;
-  $('#btn-start-2').onclick = start;
+  // «Играть» открывает окно «Перед стартом», «Старт» в нём запускает игру
+  $('#btn-start').onclick = () => openSheet('start');
+  $('#btn-go').onclick = () => { closeSheet(); $('#menu-error').classList.add('hidden'); startSetup(); };
   $('#btn-setup-back').onclick = () => toMenu();
   $('#btn-setup-skip').onclick = () => {
     for (let i = 0; i < settings.players; i++) if (!detectors[i].calibrated) { detectors[i].aspect = tracker?.aspect ?? 16 / 9; detectors[i].forceCalibrate(tracker?.players[i]); }
@@ -91,24 +107,30 @@ function openSheet(page) {
   document.querySelectorAll('.sheet-page').forEach((p) => p.classList.toggle('on', p.dataset.page === page));
   $('#sheet').classList.remove('hidden');
   if (page === 'character') renderCharacterPick();
+  if (page === 'start') renderCharMini();
   if (page === 'progress') updateProgress();
-  clearArmed = false; $('#btn-clear').textContent = 'Очистить историю';
+  clearArmed = false; $('#btn-clear').textContent = t('progress.clear');
 }
 function closeSheet() { $('#sheet').classList.add('hidden'); }
+function closeSwitches() { document.querySelectorAll('.switch.open').forEach((s) => s.classList.remove('open')); }
 const sheetOpen = () => !$('#sheet').classList.contains('hidden');
 
 function updateMenu() {
   // смена локации: пересобираем фоновый забег в меню
   if (world.sceneName !== settings.scene) { world.setScene(settings.scene); menuGame = null; }
-  $('.tagline').textContent = settings.scene === 'nature' ? 'кардио-забег по лугам на рассвете' : 'кардио-забег по городу на закате';
+  applyI18n();
+  syncChoices();
+  $('.tagline').textContent = t(settings.scene === 'nature' ? 'tagline.nature' : 'tagline.city');
+  $('#switch-scene .switch-val').textContent = t(`scene.${settings.scene}.short`);
+  $('#switch-lang .switch-val').textContent = settings.lang.toUpperCase();
   $('#group-duration').style.display = settings.mode === 'training' ? '' : 'none';
   $('#mode-hint').textContent = settings.mode === 'training'
-    ? (settings.duration <= 300
-      ? 'Ускорение каждые 10 секунд. Столкновение отнимает 10 звёзд, но забег продолжается.'
-      : 'Ускорение каждые 10 секунд и интервалы по 3 минуты с отдыхом. Столкновение отнимает 10 звёзд, но забег продолжается.')
-    : 'Бег до первого столкновения, каждые 10 секунд быстрее.';
+    ? t(settings.duration <= 300 ? 'hint.training.short' : 'hint.training.long')
+    : t('hint.classic');
+  $('#loading-text').textContent = t('loading');
   updateSummaries();
   updateCharacterCard();
+  renderCharMini();
   updateProgress();
 }
 
@@ -116,48 +138,44 @@ function updateMenu() {
 function updateSummaries() {
   const m = MODE_INFO[settings.mode];
   const parts = [
-    settings.scene === 'nature' ? 'природа' : 'город',
-    settings.mode === 'training' ? `${settings.duration / 60} мин` : 'до столкновения',
-    settings.players > 1 ? 'вдвоём' : 'один игрок',
-    settings.control === 'camera' ? 'камера' : 'клавиатура',
-  ];
+    t(`scene.${settings.scene}.short`),
+    settings.mode === 'training' ? t('min.n', { n: settings.duration / 60 }) : null,
+    t(settings.players > 1 ? 'players.two.chip' : 'players.one.chip'),
+    t(settings.control === 'camera' ? 'control.camera' : 'control.keyboard'),
+  ].filter(Boolean);
   $('#sum-mode').innerHTML = `<span class="thumb ${m.thumb}"><svg class="ic"><use href="#${m.icon}"/></svg></span>
-    <span><b>${m.name}</b><small>${settings.mode === 'training' ? 'На время, с интервалами' : 'На рекорд'}</small></span>`;
+    <span><b>${t('mode.' + settings.mode)}</b><small>${t(`mode.${settings.mode}.short`)}</small></span>`;
   $('#sum-chips').innerHTML = parts.map((p) => `<span class="chip">${p}</span>`).join('');
-  $('#play-summary').innerHTML = `${m.name} · ${parts.join(' · ')}<small>Изменить режим</small>`;
   $('#sum-settings').innerHTML = [
-    ['Чувствительность', settings.sens.toFixed(1)],
-    ['Звук', settings.sound ? 'вкл' : 'выкл'],
-    ['Вес', settings.weight + ' кг'],
+    [t('sum.sens'), settings.sens.toFixed(1)],
+    [t('sum.sound'), t(settings.sound ? 'on' : 'off')],
+    [t('sum.weight'), `${settings.weight} ${t('kg')}`],
   ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('');
 }
 
 // Прогресс: сводка на карточке и подробный раздел
 let chartRange = '7';
-const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-const plural = (n, one, few, many) => {
-  const a = Math.abs(n) % 100, b = a % 10;
-  return a > 10 && a < 20 ? many : b === 1 ? one : b >= 2 && b <= 4 ? few : many;
-};
+const num = (n) => n.toLocaleString(t('locale'));
 function updateProgress() {
   const h = loadHistory();
   const s = summary(h, new Date(), (x) => x.kcal ?? kcalFor(x));
   const goal = settings.weeklyGoal;
   const wk = Math.round(s.weekMinutes);
   const pct = Math.min(100, (s.weekMinutes / goal) * 100);
+  const WD = t('wd'), MIN = t('min');
 
   // карточка
-  $('#sum-goal-text').textContent = `${wk} из ${goal} мин за неделю`;
-  $('#sum-streak').textContent = s.streak ? `🔥 ${s.streak} ${plural(s.streak, 'день', 'дня', 'дней')}` : '';
+  $('#sum-goal-text').textContent = t('progress.week', { wk, goal });
+  $('#sum-streak').textContent = s.streak ? `🔥 ${s.streak} ${plural(s.streak, 'days')}` : '';
   $('#sum-goal-fill').style.width = pct + '%';
   const days = dailyMinutes(h, new Date(), 7);
   const maxD = Math.max(10, ...days.map((d) => d.mins));
-  $('#week-chart').innerHTML = days.map((d) => `<div class="week-col" title="${Math.round(d.mins)} мин">
+  $('#week-chart').innerHTML = days.map((d) => `<div class="week-col" title="${Math.round(d.mins)} ${MIN}">
       <div class="week-bar ${d.mins ? '' : 'empty'}" style="height:${Math.max(4, (d.mins / maxD) * 100)}%"></div>
       <div class="week-day">${WD[d.date.getDay()]}</div></div>`).join('');
 
   // подробный раздел
-  $('#goal-text').textContent = wk >= goal ? `Цель недели выполнена: ${wk} мин 🎉` : `${wk} из ${goal} мин на этой неделе`;
+  $('#goal-text').textContent = wk >= goal ? t('progress.goal.done', { wk }) : t('progress.week.long', { wk, goal });
   $('#goal-fill').style.width = pct + '%';
   $('#st-streak').textContent = s.streak;
   $('#st-count').textContent = s.count;
@@ -172,20 +190,21 @@ function updateProgress() {
     cols = dailyMinutes(h, new Date(), n).map((d, i) => ({ mins: d.mins, lbl: n === 7 ? WD[d.date.getDay()] : (i % 5 === 4 || i === n - 1 ? String(d.date.getDate()) : '') }));
   }
   const maxC = Math.max(10, ...cols.map((c) => c.mins));
-  $('#big-chart').innerHTML = cols.map((c) => `<div class="col" title="${Math.round(c.mins)} мин">
+  $('#big-chart').innerHTML = cols.map((c) => `<div class="col" title="${Math.round(c.mins)} ${MIN}">
       <div class="val">${c.mins && cols.length <= 8 ? Math.round(c.mins) : ''}</div>
       <div class="bar ${c.mins ? '' : 'empty'}" style="height:${Math.max(3, (c.mins / maxC) * 100)}%"></div>
       <div class="lbl">${c.lbl}</div></div>`).join('');
   $('#records').innerHTML = h.length
-    ? `Рекорды: тренировка <b>${s.records.training.toLocaleString('ru-RU')}</b> очков · быстрый забег <b>${s.records.classic.toLocaleString('ru-RU')}</b> · дистанция <b>${Math.round(s.records.dist).toLocaleString('ru-RU')} м</b> · звёзды <b>${s.records.coins}</b>`
-    : 'Пока нет результатов. Первая пробежка ждёт.';
+    ? t('progress.records', { t: num(s.records.training), c: num(s.records.classic), d: num(Math.round(s.records.dist)), s: s.records.coins })
+    : t('progress.empty');
   const recent = h.slice(-15).reverse();
+  const loc = t('locale');
   $('#hist-list').innerHTML = recent.length ? recent.map((r) => {
     const x = r.results[0], d = new Date(r.date);
-    const when = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    return `<div class="hist-item"><span>${when}</span><span>${MODE_INFO[r.mode]?.name || r.mode}${r.players > 1 ? ' · вдвоём' : ''}</span>
-      <span>${fmtTime(x.time)}</span><span>${x.score.toLocaleString('ru-RU')} <span class="muted">очк.</span></span><span>≈ ${x.kcal ?? kcalFor(x)} <span class="muted">ккал</span></span></div>`;
-  }).join('') : '<div class="hint">Здесь появятся твои тренировки.</div>';
+    const when = d.toLocaleDateString(loc, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+    return `<div class="hist-item"><span>${when}</span><span>${t('mode.' + r.mode)}${r.players > 1 ? ' · ' + t('players.two.chip') : ''}</span>
+      <span>${fmtTime(x.time)}</span><span>${num(x.score)} <span class="muted">${t('progress.pts')}</span></span><span>≈ ${x.kcal ?? kcalFor(x)} <span class="muted">${t('kcal')}</span></span></div>`;
+  }).join('') : `<div class="hint">${t('progress.emptyList')}</div>`;
 }
 
 function exportHistory() {
@@ -202,18 +221,18 @@ async function importHistory(e) {
   try {
     const data = JSON.parse(await file.text());
     const list = Array.isArray(data) ? data : data.history;
-    if (!Array.isArray(list)) throw new Error('нет истории в файле');
+    if (!Array.isArray(list)) throw new Error('no history in file');
     const merged = mergeHistory(loadHistory(), list);
     localStorage.setItem('neonfit.history', JSON.stringify(merged));
     updateProgress();
   } catch {
-    $('#records').textContent = 'Не получилось прочитать файл. Нужен файл, сохранённый кнопкой «Сохранить историю в файл».';
+    $('#records').textContent = t('progress.importError');
   }
 }
 let clearArmed = false;
 function clearHistory() {
-  if (!clearArmed) { clearArmed = true; $('#btn-clear').textContent = 'Точно удалить всю историю?'; return; }
-  clearArmed = false; $('#btn-clear').textContent = 'Очистить историю';
+  if (!clearArmed) { clearArmed = true; $('#btn-clear').textContent = t('progress.clear.confirm'); return; }
+  clearArmed = false; $('#btn-clear').textContent = t('progress.clear');
   localStorage.removeItem('neonfit.history');
   updateProgress();
 }
@@ -222,15 +241,24 @@ function clearHistory() {
 const charImages = {};
 const charImage = (kind) => (charImages[kind] ||= world.snapshotCharacter(kind));
 function updateCharacterCard() {
-  $('#char-name').textContent = CHARACTERS[settings.character].name;
+  $('#char-name').textContent = t('char.' + settings.character);
   $('#char-img').src = charImage(settings.character);
+  $('#char-img').alt = t('char.' + settings.character);
+}
+function pickCharacter(k) {
+  settings.character = k; saveSettings(); menuGame = null;
+  renderCharacterPick(); renderCharMini(); updateCharacterCard();
 }
 function renderCharacterPick() {
   $('#char-pick').innerHTML = Object.keys(CHARACTERS).map((k) => `<button class="char-opt ${k === settings.character ? 'on' : ''}" data-char="${k}">
-      <img src="${charImage(k)}" alt="${CHARACTERS[k].name}" /><b>${CHARACTERS[k].name}</b><small>${CHAR_DESC[k] || ''}</small></button>`).join('');
-  document.querySelectorAll('#char-pick [data-char]').forEach((b) => {
-    b.onclick = () => { settings.character = b.dataset.char; saveSettings(); menuGame = null; renderCharacterPick(); updateCharacterCard(); };
-  });
+      <img src="${charImage(k)}" alt="${t('char.' + k)}" /><b>${t('char.' + k)}</b><small>${t(`char.${k}.desc`)}</small></button>`).join('');
+  document.querySelectorAll('#char-pick [data-char]').forEach((b) => { b.onclick = () => pickCharacter(b.dataset.char); });
+}
+// Маленький выбор персонажа в окне «Перед стартом»
+function renderCharMini() {
+  $('#char-mini').innerHTML = Object.keys(CHARACTERS).map((k) => `<button class="char-mini-opt ${k === settings.character ? 'on' : ''}" data-char="${k}" title="${t('char.' + k)}">
+      <img src="${charImage(k)}" alt="${t('char.' + k)}" /><span>${t('char.' + k)}</span></button>`).join('');
+  document.querySelectorAll('#char-mini [data-char]').forEach((b) => { b.onclick = () => pickCharacter(b.dataset.char); });
 }
 
 // Персонаж игрока 1 — выбранный, игрока 2 — другой
@@ -253,7 +281,7 @@ async function startSetup(again = false) {
   resultsSaved = false;
   if (settings.control === 'keyboard') { newGames(); beginCountdown(); return; }
 
-  loading('Включаю камеру и загружаю распознавание движений…');
+  loading(t('loadingCam'));
   try {
     if (!tracker) { const { PoseTracker } = await import('./pose.js'); tracker = new PoseTracker(video); }
     await tracker.startCamera();
@@ -262,7 +290,7 @@ async function startSetup(again = false) {
     console.error(e);
     tracker?.stopCamera();
     loading(null);
-    alertBox('Не получилось включить камеру. Проверь, что браузеру разрешён доступ к камере (Системные настройки → Конфиденциальность → Камера), и что игра открыта через start.command, а не двойным кликом по index.html. Пока можно играть клавиатурой.');
+    alertBox(t('camError'));
     return;
   }
   loading(null);
@@ -270,7 +298,7 @@ async function startSetup(again = false) {
   else detectors.forEach((d, i) => { if (i >= n) d.reset(); });
   $('#cal-p1').style.display = n > 1 ? '' : 'none';
   $('.setup-cam-wrap').classList.toggle('split', n > 1);
-  $('#setup-title').textContent = n > 1 ? 'Подготовка: двое игроков' : 'Подготовка';
+  $('#setup-title').textContent = t(n > 1 ? 'setup.title2' : 'setup.title');
   state = 'setup';
   show('setup');
   newGames();
@@ -321,12 +349,12 @@ function loop(now) {
         d.aspect = tracker.aspect;
         p = d.calibrate(tracker.players[i], now);
         all = false;
-        if (!tracker.players[i]) msgs.push(`${n > 1 ? `Игрок ${i + 1}: ` : ''}не вижу тебя целиком, отойди дальше`);
+        if (!tracker.players[i]) msgs.push(`${n > 1 ? t('player.n', { n: i + 1 }) + ': ' : ''}${t('setup.notVisible')}`);
       }
       $(`#cal-p${i} .bar div`).style.width = p * 100 + '%';
       showCalPrompt(i, d, !!tracker.players[i]);
     }
-    $('#setup-status').textContent = all ? 'Готово! Поехали' : msgs.join(' · ') || 'Повторяй движения по подсказкам на камере';
+    $('#setup-status').textContent = all ? t('setup.ready') : msgs.join(' · ') || t('setup.follow');
     if (all) beginCountdown();
   }
 
@@ -338,7 +366,7 @@ function loop(now) {
     $('#center-msg').textContent = countdown > 0 ? String(Math.ceil(countdown)) : '';
     if (countdown <= 0) {
       state = 'play'; sound.play('go'); sound.startMusic();
-      $('#center-msg').textContent = 'Беги!';
+      $('#center-msg').textContent = t('go');
       setTimeout(() => { if (state === 'play') $('#center-msg').textContent = ''; }, 900);
     }
     if (cam) readMotion(now, false);
@@ -367,20 +395,14 @@ let menuGame = null;
 
 // Крупная подсказка поверх камеры: что показать на текущем шаге калибровки.
 // Видна издалека, поэтому большой шрифт и стрелка.
-const CAL_PROMPTS = {
-  stand: { dir: null, text: 'Замри', sub: 'встань в центр рамки' },
-  left: { dir: 'left', text: 'Шаг влево', sub: 'левую руку в сторону, потом обратно в центр' },
-  right: { dir: 'right', text: 'Шаг вправо', sub: 'правую руку в сторону, потом обратно в центр' },
-  jump: { dir: 'up', text: 'Подпрыгни', sub: 'как в игре' },
-  squat: { dir: 'down', text: 'Присядь', sub: 'и встань' },
-  done: { dir: null, text: 'Готово!', sub: '' },
-};
+const CAL_DIRS = { stand: null, left: 'left', right: 'right', jump: 'up', squat: 'down', done: null };
 function showCalPrompt(i, d, visible) {
   const el = $(`#cal-prompt-${i}`);
-  let pr = CAL_PROMPTS[d.calStep] || CAL_PROMPTS.done;
-  if (!visible && !d.calibrated) pr = { dir: null, text: 'Отойди дальше', sub: 'камера должна видеть тебя до колен' };
+  const step = d.calStep in CAL_DIRS && d.calStep !== 'done' ? d.calStep : 'done';
+  let pr = step === 'done' ? { dir: null, text: t('cal.done'), sub: '' } : { dir: CAL_DIRS[step], text: t('cal.' + step), sub: t(`cal.${step}.sub`) };
+  if (!visible && !d.calibrated) pr = { dir: null, text: t('cal.far'), sub: t('cal.far.sub') };
   const ok = d.calBetween || d.calibrated;
-  if (ok) pr = { dir: null, text: d.calibrated ? 'Готово!' : 'Отлично!', sub: '' };
+  if (ok) pr = { dir: null, text: t(d.calibrated ? 'cal.done' : 'cal.good'), sub: '' };
   el.classList.toggle('ok', ok);
   el.classList.toggle('no-arrow', !pr.dir);
   el.querySelector('.hint-rot').className = `hint-rot dir-${pr.dir || 'up'}`;
@@ -394,7 +416,7 @@ function readMotion(now, apply) {
     const m = detectors[i].update(tracker.players[i], now);
     const g = games[i];
     if (!g) continue;
-    if (m.pauseToggle) { if (state === 'play') pause('Пауза жестом (руки вверх)'); return; }
+    if (m.pauseToggle) { if (state === 'play') pause(t('pause.gesture')); return; }
     if (!apply) continue;
     if (m.present) {
       lostSince[i] = null;
@@ -405,7 +427,7 @@ function readMotion(now, apply) {
       if (lostSince[i] === null) lostSince[i] = now;
       if (now - lostSince[i] > 2000 && !g.over) {
         lostSince[i] = null;
-        pause(settings.players > 1 ? `Не вижу игрока ${i + 1}. Вернись в кадр.` : 'Не вижу тебя в кадре. Вернись на место.');
+        pause(settings.players > 1 ? t('pause.lostN', { n: i + 1 }) : t('pause.lost1'));
         return;
       }
     }
@@ -415,8 +437,8 @@ function readMotion(now, apply) {
 function onGameEvent(i, e) {
   if (['coin', 'jump', 'hit', 'crash', 'lane', 'duck'].includes(e)) sound.play(e);
   const msgEl = $(`#hud-p${i} .hud-msg`);
-  if (e === 'hit') flash(msgEl, '−10 звёзд');
-  if (e === 'crash') flash(msgEl, 'Столкновение!', 5000);
+  if (e === 'hit') flash(msgEl, t('hitMsg'));
+  if (e === 'crash') flash(msgEl, t('crashMsg'), 5000);
 }
 
 function flash(el, text, ms = 1200) {
@@ -430,7 +452,8 @@ function updateHud() {
   const elapsed = Math.max(...games.map((g) => g.time));
   $('#timer').textContent = training ? `${fmtTime(elapsed)} / ${fmtTime(settings.duration)}` : fmtTime(elapsed);
   const ph = g0.phase;
-  $('#phase').textContent = ph.nextIn != null && !g0.over ? `${ph.label} · ещё ${fmtTime(Math.ceil(ph.nextIn))}` : ph.label;
+  const label = t('phase.' + ph.label);
+  $('#phase').textContent = ph.nextIn != null && !g0.over ? `${label} · ${t('left')} ${fmtTime(Math.ceil(ph.nextIn))}` : label;
   games.forEach((g, i) => {
     const el = $(`#hud-p${i}`);
     el.querySelector('.hud-score').textContent = g.score.toLocaleString('ru-RU');
@@ -441,19 +464,16 @@ function updateHud() {
     el.querySelector('.hud-progress-fill').style.height = Math.min(100, progress * 100) + '%';
     updateArrowHint(el.querySelector('.arrow-hint'), state === 'play' ? g.hint() : null);
     const msg = el.querySelector('.hud-msg');
-    if (!msg._t) msg.textContent = g.over ? 'Финиш' : '';
+    if (!msg._t) msg.textContent = g.over ? t('finish') : '';
   });
 }
 
 // Светящаяся стрелка перед препятствием: чем ближе препятствие, тем ярче и крупнее
-const HINT_VIEW = {
-  jump: { dir: 'up', label: 'прыжок' }, duck: { dir: 'down', label: 'присед' },
-  left: { dir: 'left', label: 'влево' }, right: { dir: 'right', label: 'вправо' },
-};
+const HINT_DIRS = { jump: 'up', duck: 'down', left: 'left', right: 'right' };
 const HINT_HORIZON = 1.8; // секунд до препятствия, когда стрелка появляется
 function updateArrowHint(el, h) {
   if (!h) { el.classList.remove('on'); return; }
-  const v = HINT_VIEW[h.action];
+  const v = { dir: HINT_DIRS[h.action], label: t('hint.' + h.action) };
   const near = 1 - Math.max(0, Math.min(1, h.timeTo / HINT_HORIZON));
   el.style.setProperty('--o', (0.55 + 0.45 * near).toFixed(2));
   el.style.setProperty('--s', (0.85 + 0.3 * near).toFixed(2));
@@ -492,27 +512,27 @@ function finish() {
   const stats = games.map((g) => g.stats());
   for (const st of stats) st.kcal = kcalFor(st);
   const rows = [
-    ['Очки', (s) => s.score], ['Звёзды', (s) => s.coins], ['Дистанция, м', (s) => s.dist],
-    ['Время', (s) => fmtTime(s.time)], ['Прыжки', (s) => s.jumps], ['Приседания', (s) => s.ducks],
-    ['Смены дорожки', (s) => s.laneChanges],
-    ['Столкновения', (s) => s.hits], ['Калории (примерно)', (s) => '≈ ' + s.kcal + ' ккал'],
-  ];
-  const head = stats.length > 1 ? `<tr><th></th><th>Игрок 1</th><th>Игрок 2</th></tr>` : '';
+    ['res.score', (s) => num(s.score)], ['res.stars', (s) => s.coins], ['res.dist', (s) => num(s.dist)],
+    ['res.time', (s) => fmtTime(s.time)], ['res.jumps', (s) => s.jumps], ['res.ducks', (s) => s.ducks],
+    ['res.lanes', (s) => s.laneChanges],
+    ['res.hits', (s) => s.hits], ['res.kcal', (s) => `≈ ${s.kcal} ${t('kcal')}`],
+  ].map(([k, f]) => [t(k), f]);
+  const head = stats.length > 1 ? `<tr><th></th><th>${t('player1')}</th><th>${t('player2')}</th></tr>` : '';
   let html = `<table class="res">${head}${rows.map(([n, f]) => `<tr><th>${n}</th>${stats.map((s) => `<td>${f(s)}</td>`).join('')}</tr>`).join('')}</table>`;
   if (stats.length > 1) {
-    const w = stats[0].score === stats[1].score ? 'Ничья!' : `Победа игрока ${stats[0].score > stats[1].score ? 1 : 2}!`;
+    const w = stats[0].score === stats[1].score ? t('res.draw') : t('res.win', { n: stats[0].score > stats[1].score ? 1 : 2 });
     html = `<div class="winner">${w}</div>` + html;
   }
   const hist = loadHistory();
   const prevBest = Math.max(0, ...hist.filter((r) => r.mode === settings.mode).flatMap((r) => r.results.map((x) => x.score)));
   const top = Math.max(...stats.map((s) => s.score));
-  if (top > prevBest && hist.length) html = `<div class="winner">Новый рекорд!</div>` + html;
+  if (top > prevBest && hist.length) html = `<div class="winner">${t('res.record')}</div>` + html;
   if (!resultsSaved) {
     hist.push({ date: new Date().toISOString(), mode: settings.mode, duration: settings.mode === 'training' ? settings.duration : null, players: stats.length, control: settings.control, results: stats });
     localStorage.setItem('neonfit.history', JSON.stringify(hist.slice(-200)));
     resultsSaved = true;
   }
-  $('#res-title').textContent = settings.mode === 'training' ? 'Тренировка завершена' : 'Забег окончен';
+  $('#res-title').textContent = t(settings.mode === 'training' ? 'res.training' : 'res.classic');
   $('#res-body').innerHTML = html;
   show('results');
 }
@@ -526,7 +546,7 @@ function toMenu() {
 
 // ------------------------------ клавиатура --------------------------------
 window.addEventListener('keydown', (e) => {
-  if (e.code === 'Space') { e.preventDefault(); if (state === 'play') pause('Пауза'); else if (state === 'pause') resume(); return; }
+  if (e.code === 'Space') { e.preventDefault(); if (state === 'play') pause(t('pause.title')); else if (state === 'pause') resume(); return; }
   if (e.code === 'Escape') { if (sheetOpen()) closeSheet(); else if (state !== 'menu') toMenu(); return; }
   if (e.code === 'KeyC' && (state === 'play' || state === 'pause') && settings.control === 'camera') {
     detectors.forEach((d) => d.reset()); startSetup(true); return;
@@ -553,9 +573,15 @@ function alertBox(text) {
   show('menu');
 }
 function loadSettings() {
-  const d = { mode: 'training', duration: 300, players: 1, control: 'camera', character: 'guy', sens: 1, sound: true, weight: 65, weeklyGoal: 60, scene: 'city' };
-  try { return { ...d, ...JSON.parse(localStorage.getItem('neonfit.settings') || '{}') }; } catch { return d; }
+  const d = { mode: 'training', duration: 300, players: 1, control: 'camera', character: 'guy', sens: 1, sound: true, weight: 65, weeklyGoal: 60, scene: 'city', lang: defaultLang() };
+  let s;
+  try { s = { ...d, ...JSON.parse(localStorage.getItem('neonfit.settings') || '{}') }; } catch { s = d; }
+  if (![120, 180, 300, 600, 900].includes(s.duration)) s.duration = 300; // 20 минут больше нет
+  if (!['ru', 'en'].includes(s.lang)) s.lang = d.lang;
+  return s;
 }
+// Язык по умолчанию — язык браузера (русский или английский)
+function defaultLang() { return (navigator.language || 'ru').toLowerCase().startsWith('ru') ? 'ru' : 'en'; }
 function saveSettings() { localStorage.setItem('neonfit.settings', JSON.stringify(settings)); }
 function loadHistory() { try { return JSON.parse(localStorage.getItem('neonfit.history') || '[]'); } catch { return []; } }
 

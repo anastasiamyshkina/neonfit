@@ -19,8 +19,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // Рука в сторону: кисть дальше ARM_OUT длин корпуса от середины плеч по горизонтали
 // и выше нижней части корпуса. Опущенные руки и взмахи при беге дают ~0,4–0,6.
-const ARM_OUT = 0.95;
-const ARM_HOLD = 80;     // мс, сколько рука должна продержаться, чтобы не ловить мелькание
+const ARM_OUT = 0.85;
+const ARM_HOLD = 35;     // мс: ~1 кадр камеры, чтобы не ловить единичный выброс точки
 const LANE_MERGE = 700;  // мс: шаг и рука в одну сторону подряд считаются одним действием
 
 const I = { nose: 0, lSh: 11, rSh: 12, lWr: 15, rWr: 16, lHip: 23, rHip: 24 };
@@ -185,7 +185,7 @@ export class MotionDetector {
 
   // Сглаженные смещения от стойки в длинах корпуса
   _measure(f) {
-    const a = 0.55, b = this.base;
+    const a = 0.7, b = this.base; // сглаживание: выше — быстрее отклик
     this.sm.bodyX += (f.bodyX - this.sm.bodyX) * a;
     this.sm.hipY += (f.hipY - this.sm.hipY) * a;
     this.sm.shY += (f.shY - this.sm.shY) * a;

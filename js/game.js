@@ -192,7 +192,7 @@ export class RunnerGame {
     this.dist += this.speed * dt;
 
     const tx = LANES[this.lane];
-    this.x += (tx - this.x) * Math.min(1, dt * 12);
+    this.x += (tx - this.x) * Math.min(1, dt * 18); // быстрый, но плавный перебег на соседнюю дорожку
     if (!this.onGround || this.vy > 0) {
       this.vy -= GRAVITY * dt;
       this.y = Math.max(0, this.y + this.vy * dt);
