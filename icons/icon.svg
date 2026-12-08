@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a63"/>
+      <stop offset="0.45" stop-color="#9b4f9e"/>
+      <stop offset="0.7" stop-color="#f08a9a"/>
+      <stop offset="1" stop-color="#ffd0a0"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2233"/>
+      <stop offset="1" stop-color="#1c1524"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sky)"/>
+  <circle cx="32" cy="33" r="13" fill="#ffe7c2" opacity="0.95"/>
+  <path d="M28.5 36 L35.5 36 L58 64 L6 64 Z" fill="url(#road)"/>
+  <g filter="url(#glow)" stroke-linecap="round" fill="none">
+    <path d="M28.5 36 L8 62" stroke="#35d2ff" stroke-width="2.2"/>
+    <path d="M35.5 36 L56 62" stroke="#ff4fb8" stroke-width="2.2"/>
+    <path d="M32 40 L32 44 M32 48.5 L32 54 M32 58.5 L32 63" stroke="#a46bff" stroke-width="2"/>
+  </g>
+</svg>
