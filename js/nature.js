@@ -3,6 +3,10 @@
 // фигур three.js, без внешних моделей и текстур.
 
 import * as THREE from 'three';
+import { makeModelAnimal } from './models.js';
+
+// Если в models/manifest.json есть модель животного, берём её вместо фигуры
+const withModel = (kind, make) => () => makeModelAnimal(kind) || make();
 
 export const NATURE_PALETTE = {
   fog: 0xf2d3c6, fogNear: 60, fogFar: 380,
@@ -320,11 +324,12 @@ export function buildNature(group, roadLen) {
       const g = new THREE.Group(); g.add(h); return g;
     }, (o) => { o.position.x = side() * rnd(75, 130); }),
     // животные по сторонам: олени, овцы, коровы, кролики
-    pool(group, 12, 34, (i) => [deer, sheep, rabbit, cow, sheep, rabbit][i % 6](), (o) => {
+    pool(group, 12, 34, (i) => [withModel('deer', deer), withModel('sheep', sheep), withModel('rabbit', rabbit),
+      withModel('cow', cow), withModel('horse', sheep), withModel('rabbit', rabbit)][i % 6](), (o) => {
       o.position.x = side() * rnd(8.5, 22); o.rotation.y = rnd(-1.2, 1.2) + (o.position.x > 0 ? 0.6 : -0.6);
     }),
     // птицы
-    pool(group, 3, 140, birds, (o) => { o.position.x = rnd(-40, 40); }),
+    pool(group, 3, 140, withModel('birds', birds), (o) => { o.position.x = rnd(-40, 40); }),
   ];
 
   // горы на горизонте: держатся на одном расстоянии от игрока

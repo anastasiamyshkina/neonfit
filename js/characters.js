@@ -3,6 +3,7 @@
 // Лицо смотрит в сторону бега (−z), камера в игре видит персонажа со спины.
 
 import * as THREE from 'three';
+import { makeModelCharacter, playAction } from './models.js';
 
 export const CHARACTERS = {
   guy: { name: 'Парень' },
@@ -95,7 +96,12 @@ function headWithFace(m, hair, style) {
 }
 
 // Возвращает { root, pose, body, legL, legR, armL, armR }
+// Если для персонажа загружена 3D-модель (models/manifest.json), берём её.
 export function makeCharacter(kind = 'guy') {
+  return makeModelCharacter(kind) || makeShapeCharacter(kind);
+}
+
+function makeShapeCharacter(kind) {
   const m = {
     skin: mat(COLORS.skin, 0.6), eye: mat(COLORS.eye, 0.4),
     hair: mat(kind === 'guy' ? COLORS.hairGuy : COLORS.hairGirl, 0.8),
@@ -213,6 +219,7 @@ export function makeCharacter(kind = 'guy') {
 // Анимация бега. phase растёт со временем (один полный цикл = два шага),
 // speed01 — 0…1 насколько быстро. Положительный поворот по x выносит конечность вперёд.
 export function animateRun(ch, { phase, speed01 = 1, onGround = true, ducking = false, dt = 0.016 }) {
+  if (ch.skinned) return animateModel(ch, { speed01, onGround, ducking, dt });
   const amp = 0.75 + 0.3 * speed01;
   const legs = [[ch.legL, phase], [ch.legR, phase + Math.PI]];
   const arms = [[ch.armL, phase + Math.PI], [ch.armR, phase]];
@@ -248,10 +255,26 @@ export function animateRun(ch, { phase, speed01 = 1, onGround = true, ducking = 
 
 // Поза для витрины в меню: спокойная стойка
 export function idlePose(ch, t = 0) {
+  if (ch.skinned) {
+    playAction(ch, 'idle', 0);
+    ch.mixer.update(t ? 0.016 : 0.4);
+    return;
+  }
   ch.legL.rotation.x = 0; ch.legR.rotation.x = 0;
   ch.legL.userData.knee.rotation.x = 0; ch.legR.userData.knee.rotation.x = 0;
   ch.armL.rotation.x = 0.05; ch.armR.rotation.x = -0.05;
   ch.armL.userData.elbow.rotation.x = 0.15; ch.armR.userData.elbow.rotation.x = 0.15;
   ch.body.position.y = Math.sin(t * 2) * 0.01;
   ch.body.rotation.x = 0; ch.body.rotation.y = 0;
+}
+
+// Анимация модели: бег, прыжок, присед из клипов файла
+function animateModel(ch, { speed01, onGround, ducking, dt }) {
+  const key = !onGround && ch.actions.jump ? 'jump' : ducking && ch.actions.duck ? 'duck' : 'run';
+  const a = playAction(ch, key, key === 'jump' ? 0.08 : 0.15);
+  if (a) a.timeScale = key === 'run' ? ch.runRate * (0.9 + 0.45 * speed01) : 1;
+  ch.mixer.update(dt);
+  // если клипа приседа нет, приседаем масштабом, как процедурная фигура
+  const targetY = ducking && !ch.actions.duck ? 0.6 : 1;
+  ch.root.scale.y += (targetY - ch.root.scale.y) * Math.min(1, dt * 18);
 }

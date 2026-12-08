@@ -3,6 +3,7 @@ import { RunnerGame } from './game.js';
 import { MotionDetector } from './motion.js';
 import { Sound } from './audio.js';
 import { CHARACTERS } from './characters.js';
+import { loadModels } from './models.js';
 import { dailyMinutes, weeklyMinutes, summary, mergeHistory } from './progress.js';
 import { t, setLang, applyI18n, plural } from './i18n.js';
 
@@ -588,4 +589,9 @@ function loadHistory() { try { return JSON.parse(localStorage.getItem('neonfit.h
 initMenu();
 show('menu');
 requestAnimationFrame(loop);
+// 3D-модели грузятся в фоне; пока их нет, видны процедурные фигуры
+loadModels().then(() => {
+  for (const k of Object.keys(charImages)) delete charImages[k];
+  if (state === 'menu') { menuGame = null; updateMenu(); }
+}).catch(() => {});
 window.__neonfit = { get state() { return state; }, games: () => games, settings };
