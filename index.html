@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeonFit: кардио-забег по городу</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <!-- Иконки (используются через <use href="#i-...">) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-duo" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="16.5" cy="9" r="2.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M2.5 19c.8-3 3-5 5.5-5s4.7 2 5.5 5M14 14.5c.8-.4 1.6-.5 2.5-.5 2.2 0 4 1.6 5 4.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.8 0-3.6-2.6-6-4-8.2-.5 2-1.6 3-2.6 3.4C12.8 7 11 4.3 9 2c0 3.6-4 6.4-4 11.2C5 18.5 8 22 12 22z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" fill="currentColor"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- Стрелка-подсказка: двойной шеврон вверх с неоновым градиентом, поворачивается через CSS -->
+    <defs>
+      <linearGradient id="g-arrow" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#5fb8ff"/>
+        <stop offset="0.5" stop-color="#a66bff"/>
+        <stop offset="1" stop-color="#ff6fd0"/>
+      </linearGradient>
+    </defs>
+    <symbol id="i-arrow" viewBox="0 0 80 80">
+      <path d="M14 46 L40 22 L66 46" stroke="url(#g-arrow)" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 66 L40 48 L60 66" stroke="url(#g-arrow)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+    </symbol>
+  </svg>
+
+  <div id="stage"></div>
+  <!-- Индикатор: виден всегда, пока камера включена -->
+  <div id="cam-indicator" class="hidden" role="status" aria-live="polite">
+    <span class="rec-dot"></span>Камера активна · видео обрабатывается только на этом устройстве
+  </div>
+  <video id="video" playsinline muted></video>
+
+  <!-- ============================== HUD ============================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-player" id="hud-p0">
+      <div class="hud-stack">
+        <div class="pill pill-score"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-score">0</span></div>
+        <div class="pill pill-small"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-coins">0</span><span class="muted">звёзд</span></div>
+        <div class="hud-tag">Игрок 1</div>
+      </div>
+      <div class="hud-progress"><div class="hud-progress-fill"></div></div>
+      <div class="arrow-hint" aria-hidden="true"><div class="hint-rot"><svg class="hint-arrow"><use href="#i-arrow"/></svg></div><div class="hint-label"></div></div>
+      <div class="hud-msg"></div>
+      <div class="pill pill-kcal"><svg class="ic"><use href="#i-flame"/></svg>≈ <span class="hud-kcal">0</span> ккал</div>
+    </div>
+    <div class="hud-player" id="hud-p1">
+      <div class="hud-stack">
+        <div class="pill pill-score"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-score">0</span></div>
+        <div class="pill pill-small"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-coins">0</span><span class="muted">звёзд</span></div>
+        <div class="hud-tag">Игрок 2</div>
+      </div>
+      <div class="hud-progress"><div class="hud-progress-fill"></div></div>
+      <div class="arrow-hint" aria-hidden="true"><div class="hint-rot"><svg class="hint-arrow"><use href="#i-arrow"/></svg></div><div class="hint-label"></div></div>
+      <div class="hud-msg"></div>
+      <div class="pill pill-kcal"><svg class="ic"><use href="#i-flame"/></svg>≈ <span class="hud-kcal">0</span> ккал</div>
+    </div>
+    <div class="hud-top-right">
+      <div class="pill pill-timer"><span id="timer">00:00</span></div>
+      <button id="btn-pause" class="round-btn" aria-label="Пауза"><svg class="ic"><use href="#i-pause"/></svg></button>
+    </div>
+    <div class="pill pill-phase" id="phase"></div>
+    <div id="splitline"></div>
+    <canvas id="preview" width="320" height="180"></canvas>
+    <div id="center-msg"></div>
+  </div>
+
+  <!-- =========================== Главное меню =========================== -->
+  <section id="screen-menu" class="screen screen-menu">
+    <div class="menu-top">
+      <div class="brand">
+        <h1 class="logo">NeonFit<svg class="logo-spark"><use href="#i-sparkle"/></svg></h1>
+        <p class="tagline">кардио-забег по городу на закате</p>
+      </div>
+      <button id="btn-start" class="btn-play"><svg class="ic"><use href="#i-play"/></svg>Играть</button>
+      <button class="play-summary" data-open="training" id="play-summary"></button>
+      <div id="menu-error" class="menu-error hidden"></div>
+    </div>
+
+    <!-- Карточки-сводки: по клику открывается раздел целиком -->
+    <div class="cards">
+      <button class="card card-click" data-open="training">
+        <div class="card-head"><span class="card-title">Тренировка</span><span class="card-more">Настроить<svg class="ic"><use href="#i-right"/></svg></span></div>
+        <div class="sum-mode" id="sum-mode"></div>
+        <div class="chips" id="sum-chips"></div>
+      </button>
+
+      <button class="card card-click card-character" data-open="character">
+        <div class="card-head"><span class="card-title">Персонаж</span><span class="card-more">Выбрать<svg class="ic"><use href="#i-right"/></svg></span></div>
+        <img id="char-img" alt="Персонаж" />
+        <div class="char-name" id="char-name">Парень</div>
+      </button>
+
+      <button class="card card-click" data-open="progress">
+        <div class="card-head"><span class="card-title">Прогресс</span><span class="card-more">Подробнее<svg class="ic"><use href="#i-right"/></svg></span></div>
+        <div class="goal-line"><span id="sum-goal-text"></span><span id="sum-streak"></span></div>
+        <div class="goal-bar"><div id="sum-goal-fill"></div></div>
+        <div class="week-chart" id="week-chart"></div>
+      </button>
+
+      <button class="card card-click" data-open="settings">
+        <div class="card-head"><span class="card-title">Настройки</span><span class="card-more">Изменить<svg class="ic"><use href="#i-right"/></svg></span></div>
+        <div class="kv" id="sum-settings"></div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================== Разделы меню (открываются поверх) ===================== -->
+  <section id="sheet" class="screen sheet hidden" role="dialog" aria-modal="true">
+    <div class="glass sheet-panel">
+      <button class="sheet-close round-btn" id="sheet-close" aria-label="Закрыть">✕</button>
+
+      <!-- Тренировка -->
+      <div class="sheet-page" data-page="training">
+        <h2>Тренировка</h2>
+        <div class="mode-list" data-key="mode">
+          <button class="mode-item" data-val="training">
+            <span class="thumb thumb-2"><svg class="ic"><use href="#i-dumbbell"/></svg></span>
+            <span><b>Тренировка</b><small>На время, 5–20 минут. Столкновение отнимает 10 звёзд, но забег продолжается.</small></span>
+          </button>
+          <button class="mode-item" data-val="classic">
+            <span class="thumb thumb-1"><svg class="ic"><use href="#i-bolt"/></svg></span>
+            <span><b>Быстрый забег</b><small>На рекорд, до первого столкновения.</small></span>
+          </button>
+        </div>
+        <div class="row-label scene-label">Локация</div>
+        <div class="scene-list" data-key="scene">
+          <button class="scene-item" data-val="city"><span class="scene-thumb scene-city"></span><b>Город на закате</b></button>
+          <button class="scene-item" data-val="nature"><span class="scene-thumb scene-nature"></span><b>Природа на рассвете</b></button>
+        </div>
+        <div class="row row-split" id="group-duration">
+          <span class="row-label">Длительность</span>
+          <div class="seg" data-key="duration">
+            <button data-val="300">5 мин</button>
+            <button data-val="600">10 мин</button>
+            <button data-val="900">15 мин</button>
+            <button data-val="1200">20 мин</button>
+          </div>
+        </div>
+        <div class="row row-split">
+          <span class="row-label"><svg class="ic"><use href="#i-duo"/></svg>Игроки</span>
+          <div class="seg" data-key="players">
+            <button data-val="1">Один</button>
+            <button data-val="2">Вдвоём</button>
+          </div>
+        </div>
+        <div class="row row-split">
+          <span class="row-label">Управление</span>
+          <div class="seg" data-key="control">
+            <button data-val="camera">Камера</button>
+            <button data-val="keyboard">Клавиатура</button>
+          </div>
+        </div>
+        <p class="hint" id="mode-hint"></p>
+        <div class="sheet-actions"><button class="btn btn-primary" id="btn-start-2">Играть</button></div>
+      </div>
+
+      <!-- Персонаж -->
+      <div class="sheet-page" data-page="character">
+        <h2>Персонаж</h2>
+        <div class="char-pick" id="char-pick"></div>
+        <p class="hint">Вдвоём второй игрок получает другого персонажа.</p>
+      </div>
+
+      <!-- Прогресс -->
+      <div class="sheet-page" data-page="progress">
+        <h2>Прогресс</h2>
+        <div class="goal-box">
+          <div class="goal-line"><b id="goal-text"></b>
+            <label class="goal-set">Цель на неделю
+              <select id="goal-select">
+                <option value="30">30 мин</option><option value="60">60 мин</option><option value="90">90 мин</option>
+                <option value="120">120 мин</option><option value="150">150 мин</option><option value="200">200 мин</option>
+              </select>
+            </label>
+          </div>
+          <div class="goal-bar big"><div id="goal-fill"></div></div>
+        </div>
+        <div class="tiles tiles-5">
+          <div class="tile"><b id="st-streak">0</b><small>дней подряд</small></div>
+          <div class="tile"><b id="st-count">0</b><small>тренировок</small></div>
+          <div class="tile"><b id="st-min">0</b><small>минут всего</small></div>
+          <div class="tile"><b id="st-km">0</b><small>км пробежал персонаж</small></div>
+          <div class="tile"><b id="st-kcal">0</b><small>ккал, примерно</small></div>
+        </div>
+        <div class="row row-split">
+          <span class="row-label">Минуты</span>
+          <div class="seg" id="chart-range">
+            <button data-range="7" class="on">7 дней</button>
+            <button data-range="30">30 дней</button>
+            <button data-range="w">8 недель</button>
+          </div>
+        </div>
+        <div class="big-chart" id="big-chart"></div>
+        <div class="records" id="records"></div>
+        <h3>Последние тренировки</h3>
+        <div class="hist-list" id="hist-list"></div>
+        <div class="data-note">
+          История хранится только в этом браузере на этом компьютере, никуда не отправляется.
+          Чтобы не потерять её или перенести на другой компьютер, сохрани файл и загрузи его там.
+        </div>
+        <div class="sheet-actions left">
+          <button class="btn" id="btn-export">Сохранить историю в файл</button>
+          <button class="btn" id="btn-import">Загрузить из файла</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden />
+          <button class="btn btn-danger" id="btn-clear">Очистить историю</button>
+        </div>
+      </div>
+
+      <!-- Настройки -->
+      <div class="sheet-page" data-page="settings">
+        <h2>Настройки</h2>
+        <label class="setting">Чувствительность движений
+          <span class="setting-ctl"><input type="range" id="sens" min="0.6" max="1.6" step="0.1" value="1" /><span id="sens-val">1.0</span></span>
+        </label>
+        <label class="setting">Звук и музыка
+          <span class="setting-ctl"><input type="checkbox" id="sound" checked /></span>
+        </label>
+        <label class="setting">Вес для оценки калорий, кг
+          <span class="setting-ctl"><input type="number" id="weight" min="30" max="200" value="65" /></span>
+        </label>
+        <div class="keys">Клавиатура: игрок 1 стрелки, игрок 2 W A S D · пробел пауза · Esc меню · C перекалибровка</div>
+        <div class="data-note">Видео с камеры обрабатывается только на этом компьютере и никуда не отправляется. Пока камера включена, вверху экрана горит значок.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= Подготовка и калибровка ======================= -->
+  <section id="screen-setup" class="screen hidden">
+    <div class="setup-wrap">
+      <div class="setup-cam-wrap">
+        <canvas id="setup-cam" width="960" height="540"></canvas>
+        <div class="cal-prompt" id="cal-prompt-0"><div class="hint-rot"><svg class="hint-arrow"><use href="#i-arrow"/></svg></div><div class="cal-text"></div><div class="cal-sub"></div></div>
+        <div class="cal-prompt" id="cal-prompt-1"><div class="hint-rot"><svg class="hint-arrow"><use href="#i-arrow"/></svg></div><div class="cal-text"></div><div class="cal-sub"></div></div>
+      </div>
+      <div class="glass setup-info">
+        <h2 id="setup-title">Подготовка</h2>
+        <ol id="setup-steps">
+          <li>Освободи место около 2×2 м, убери провода с пола. Лучше в кроссовках.</li>
+          <li>Отойди от ноутбука на 2–3 м, чтобы камера видела тебя от головы до колен.</li>
+          <li>Встань в центре своей рамки и замри на пару секунд.</li>
+          <li>Дальше по подсказкам на экране один раз покажи: шаг влево с рукой влево, шаг вправо с рукой вправо, прыжок и присед. Двигайся так же, как будешь в игре: игра подстроится под тебя.</li>
+          <li>Во время игры беги на месте в темпе персонажа. Чтобы сменить дорожку, шагни в сторону и вытяни туда же руку: сработает и шаг, и рука, а вместе их надёжнее всего видно. Светящаяся стрелка подскажет, что делать перед препятствием.</li>
+        </ol>
+        <div id="setup-status"></div>
+        <div class="setup-bars">
+          <div class="cal" id="cal-p0"><span>Игрок 1</span><div class="bar"><div></div></div></div>
+          <div class="cal" id="cal-p1"><span>Игрок 2</span><div class="bar"><div></div></div></div>
+        </div>
+        <div class="setup-btns">
+          <button id="btn-setup-back" class="btn">Назад</button>
+          <button id="btn-setup-skip" class="btn" title="Непоказанные движения возьмут настройки по умолчанию">Начать без ожидания</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================ Пауза ================================ -->
+  <section id="screen-pause" class="screen hidden">
+    <div class="glass panel small">
+      <h2>Пауза</h2>
+      <p id="pause-reason" class="muted"></p>
+      <button id="btn-resume" class="btn-primary">Продолжить</button>
+      <div class="btn-row">
+        <button id="btn-recal" class="btn">Перекалибровать</button>
+        <button id="btn-quit" class="btn">В меню</button>
+      </div>
+      <p class="hint">Обе руки над головой на секунду тоже ставят и снимают паузу.</p>
+    </div>
+  </section>
+
+  <!-- ================================ Итоги ================================ -->
+  <section id="screen-results" class="screen hidden">
+    <div class="glass panel">
+      <h2 id="res-title">Итоги</h2>
+      <div id="res-body"></div>
+      <button id="btn-again" class="btn-primary">Ещё раз</button>
+      <div class="btn-row"><button id="btn-menu" class="btn">В меню</button></div>
+    </div>
+  </section>
+
+  <div id="loading" class="hidden"><div class="spinner"></div><div id="loading-text">Загрузка…</div></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

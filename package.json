@@ -1,0 +1,12 @@
+{
+  "name": "neonfit",
+  "version": "0.1.0",
+  "description": "Кардио-раннер с управлением движениями тела через веб-камеру",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}
