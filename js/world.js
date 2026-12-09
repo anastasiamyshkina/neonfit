@@ -78,22 +78,24 @@ export class World {
     this.fill.color.set(P.fill); this.fill.intensity = P.fillIntensity;
   }
 
-  // characters: например ['guy'] или ['guy', 'girl']
-  setPlayers(n, characters = this.characters) {
+  // characters: например ['guy'] или ['guy', 'girl']. View — класс сцены игрока:
+  // трасса забега (Track) или площадка игр на месте (arena.js).
+  setPlayers(n, characters = this.characters, View = Track) {
     this.characters = characters;
     for (const t of this.tracks) t.dispose();
     this.tracks = [];
-    for (let i = 0; i < n; i++) this.tracks.push(new Track(this, i * TRACK_SPACING, characters[i] || 'guy'));
+    for (let i = 0; i < n; i++) this.tracks.push(new View(this, i * TRACK_SPACING, characters[i] || 'guy'));
     this.resize();
   }
 
   resize() {
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    const r = this.viewRect;
+    this.renderer.setSize(r ? r.w : window.innerWidth, r ? r.h : window.innerHeight);
   }
 
   // games: массив RunnerGame, по одному на трассу
   render(games, dt, time) {
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = this.viewRect?.w ?? window.innerWidth, h = this.viewRect?.h ?? window.innerHeight;
     const n = Math.min(this.tracks.length, games.length);
     this.assets.coinMat.emissiveIntensity = 0.9 + Math.sin(time * 6) * 0.25;
     this.renderer.setScissorTest(n > 1);
@@ -105,6 +107,37 @@ export class World {
       this.renderer.setScissor(i * vw, 0, vw, h);
       this.renderer.render(this.scene, t.camera);
     });
+  }
+
+  // Превью игры на её странице: холст занимает только прямоугольник rect
+  // ({ x, y, w, h } в CSS-пикселях окна). null — весь экран (сама игра).
+  setViewRect(rect) {
+    const same = (a, b) => a && b && ['x', 'y', 'w', 'h'].every((k) => Math.abs(a[k] - b[k]) < 0.5);
+    if (same(rect, this.viewRect) || (!rect && !this.viewRect)) return;
+    this.viewRect = rect;
+    const st = this.renderer.domElement.style;
+    if (rect) Object.assign(st, { position: 'fixed', left: rect.x + 'px', top: rect.y + 'px', borderRadius: '22px' });
+    else Object.assign(st, { position: '', left: '', top: '', borderRadius: '' });
+    this.resize();
+  }
+
+  // Картинка сцены для карточки игры (data URL): строим сцену, даём демо-игре
+  // поиграть несколько секунд и рендерим кадр в маленький холст.
+  snapshotView(View, game, step, { width = 480, height = 300, seconds = 3 } = {}) {
+    const saved = this.tracks; this.tracks = [];
+    const view = new View(this, 1500, this.characters[0] || 'guy');
+    for (let i = 0; i < seconds * 30; i++) { step?.(game); game.update(1 / 30); view.sync(game, 1 / 30, i / 30); }
+    const size = new THREE.Vector2(); this.renderer.getSize(size);
+    view.camera.aspect = width / height; view.camera.updateProjectionMatrix();
+    this.renderer.setScissorTest(false);
+    this.renderer.setSize(width, height, false);
+    this.renderer.setViewport(0, 0, width, height);
+    this.renderer.render(this.scene, view.camera);
+    const url = this.renderer.domElement.toDataURL('image/jpeg', 0.85);
+    this.renderer.setSize(size.x, size.y);
+    view.dispose();
+    this.tracks = saved;
+    return url;
   }
 
   // Картинка персонажа для меню (data URL). Отдельный маленький рендерер
@@ -137,7 +170,7 @@ export class World {
 
 // ---------------------------------------------------------------------------
 
-class Track {
+export class Track {
   constructor(world, offsetX, character) {
     this.world = world; this.ox = offsetX;
     this.group = new THREE.Group();
@@ -304,7 +337,7 @@ class Track {
 
 // --------------------------- ассеты ---------------------------------------
 
-function canvasTex(w, h, draw) {
+export function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
@@ -422,7 +455,7 @@ function starGeometry() {
   return g;
 }
 
-function makeBuilding(A) {
+export function makeBuilding(A) {
   const width = 9 + Math.random() * 10, depth = 9 + Math.random() * 10, height = 14 + Math.random() * 46;
   const g = new THREE.Group();
   const reps = [Math.max(1, Math.round(width / 7)), Math.max(1, Math.round(height / 16))];

@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NeonFit</title>
-  <meta name="description" content="NeonFit: a browser fitness runner controlled by your body through the webcam. Video stays on your device." />
+  <title>MoveVerse</title>
+  <meta name="description" content="MoveVerse: browser fitness games controlled by your body through the webcam. Video stays on your device." />
   <meta name="theme-color" content="#2b2233" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="NeonFit" />
-  <meta property="og:description" content="Fitness runner controlled by your body" />
+  <meta property="og:title" content="MoveVerse" />
+  <meta property="og:description" content="Fitness games controlled by your body: run, box and pose" />
   <meta property="og:image" content="https://anastasiamyshkina.github.io/neonfit/icons/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="css/style.css" />
@@ -38,6 +38,19 @@
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0113 0C18.5 14.8 12 21 12 21z" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="12" cy="9.8" r="2.3" fill="currentColor"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 014.7 6.6l-1 2.8a2.5 2.5 0 01-4.3.7L15 15H9l-1.4 2.1a2.5 2.5 0 01-4.3-.7l-1-2.8A5 5 0 017 7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"/><path d="M8 10v3M6.5 11.5h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.5" cy="10.5" r="1" fill="currentColor"/><circle cx="17.5" cy="12.5" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M5 17a7 7 0 0114 0z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><path d="M2 20h20M12 3v3M4.2 8.2l2 2M19.8 8.2l-2 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-run" viewBox="0 0 24 24"><circle cx="14.5" cy="4.5" r="2" fill="currentColor"/><path d="M9 21l3-6 3 2v4M7 12l3-4 4 1 2 4 3 1M12 15l-1-6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="i-glove" viewBox="0 0 24 24"><path d="M7 11V7a4 4 0 014-4h3a4 4 0 014 4v6a5 5 0 01-5 5h-2a4 4 0 01-4-4v-1a2 2 0 01-2-2v-1a2 2 0 012-2z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><path d="M9 18v3h7v-3M11 9h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-star-pose" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2" fill="currentColor"/><path d="M12 7v7M12 9L5 5M12 9l7-4M12 14l-5 7M12 14l5 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z" fill="currentColor"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.2" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="17" cy="16" r="2.2" stroke="currentColor" stroke-width="1.7" fill="none"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.7" fill="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l7-7" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <!-- Стрелка-подсказка: двойной шеврон вверх с неоновым градиентом, поворачивается через CSS -->
     <defs>
       <linearGradient id="g-arrow" x1="0" y1="1" x2="0" y2="0">
@@ -64,22 +77,28 @@
     <div class="hud-player" id="hud-p0">
       <div class="hud-stack">
         <div class="pill pill-score"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-score">0</span></div>
-        <div class="pill pill-small"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-coins">0</span><span class="muted" data-i18n="hud.stars"></span></div>
+        <div class="pill pill-small hud-coins-pill"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-coins">0</span><span class="muted" data-i18n="hud.stars"></span></div>
+        <div class="pill pill-combo hud-combo-pill"><span data-i18n="hud.combo"></span><b class="hud-combo">×1</b></div>
+        <div class="pill pill-small hud-lives"></div>
         <div class="hud-tag" data-i18n="player1"></div>
       </div>
       <div class="hud-progress"><div class="hud-progress-fill"></div></div>
       <div class="arrow-hint" aria-hidden="true"><div class="hint-rot"><svg class="hint-arrow"><use href="#i-arrow"/></svg></div><div class="hint-label"></div></div>
+      <div class="pose-hint"><svg class="pose-ico" viewBox="-1.6 -0.2 3.2 3.4"><g class="pose-g"></g></svg><div class="pose-name"></div><div class="pose-meter"><div></div></div></div>
       <div class="hud-msg"></div>
       <div class="pill pill-kcal"><svg class="ic"><use href="#i-flame"/></svg>≈ <span class="hud-kcal">0</span> <span data-i18n="kcal"></span></div>
     </div>
     <div class="hud-player" id="hud-p1">
       <div class="hud-stack">
         <div class="pill pill-score"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-score">0</span></div>
-        <div class="pill pill-small"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-coins">0</span><span class="muted" data-i18n="hud.stars"></span></div>
+        <div class="pill pill-small hud-coins-pill"><svg class="ic gold"><use href="#i-sparkle"/></svg><span class="hud-coins">0</span><span class="muted" data-i18n="hud.stars"></span></div>
+        <div class="pill pill-combo hud-combo-pill"><span data-i18n="hud.combo"></span><b class="hud-combo">×1</b></div>
+        <div class="pill pill-small hud-lives"></div>
         <div class="hud-tag" data-i18n="player2"></div>
       </div>
       <div class="hud-progress"><div class="hud-progress-fill"></div></div>
       <div class="arrow-hint" aria-hidden="true"><div class="hint-rot"><svg class="hint-arrow"><use href="#i-arrow"/></svg></div><div class="hint-label"></div></div>
+      <div class="pose-hint"><svg class="pose-ico" viewBox="-1.6 -0.2 3.2 3.4"><g class="pose-g"></g></svg><div class="pose-name"></div><div class="pose-meter"><div></div></div></div>
       <div class="hud-msg"></div>
       <div class="pill pill-kcal"><svg class="ic"><use href="#i-flame"/></svg>≈ <span class="hud-kcal">0</span> <span data-i18n="kcal"></span></div>
     </div>
@@ -93,61 +112,102 @@
     <div id="center-msg"></div>
   </div>
 
-  <!-- =========================== Главное меню =========================== -->
+  <!-- ====================== Платформа: меню и страницы игр ====================== -->
   <section id="screen-menu" class="screen screen-menu">
-    <!-- Переключатели локации и языка, как выбор языка на сайтах -->
-    <div class="menu-switches">
-      <div class="switch" id="switch-scene">
-        <button class="switch-btn" aria-haspopup="true"><svg class="ic"><use href="#i-pin"/></svg><span class="switch-val"></span><svg class="ic chev"><use href="#i-right"/></svg></button>
-        <div class="switch-menu" data-key="scene">
-          <button data-val="city"><span class="scene-thumb scene-city"></span><span data-i18n="scene.city"></span></button>
-          <button data-val="nature"><span class="scene-thumb scene-nature"></span><span data-i18n="scene.nature"></span></button>
+    <aside class="side">
+      <div class="brand-sm">MoveVerse<svg class="logo-spark"><use href="#i-sparkle"/></svg></div>
+      <nav class="glass side-nav">
+        <button data-nav="home"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="nav.home"></span></button>
+        <button data-nav="games"><svg class="ic"><use href="#i-pad"/></svg><span data-i18n="nav.games"></span></button>
+        <button data-nav="progress"><svg class="ic"><use href="#i-bars"/></svg><span data-i18n="nav.progress"></span></button>
+        <button data-nav="character"><svg class="ic"><use href="#i-user"/></svg><span data-i18n="nav.characters"></span></button>
+        <button data-nav="settings"><svg class="ic"><use href="#i-gear"/></svg><span data-i18n="nav.settings"></span></button>
+      </nav>
+    </aside>
+
+    <header class="topbar">
+      <div class="crumbs" id="crumbs"></div>
+      <!-- Переключатели локации (закат / рассвет) и языка -->
+      <div class="menu-switches">
+        <div class="switch" id="switch-scene">
+          <button class="switch-btn" aria-haspopup="true"><svg class="ic"><use href="#i-sun"/></svg><span class="switch-val"></span><svg class="ic chev"><use href="#i-right"/></svg></button>
+          <div class="switch-menu" data-key="scene">
+            <button data-val="city"><span class="scene-thumb scene-city"></span><span><b data-i18n="scene.city"></b><small data-i18n="scene.city.desc"></small></span></button>
+            <button data-val="nature"><span class="scene-thumb scene-nature"></span><span><b data-i18n="scene.nature"></b><small data-i18n="scene.nature.desc"></small></span></button>
+          </div>
+        </div>
+        <div class="switch" id="switch-lang">
+          <button class="switch-btn" aria-haspopup="true"><svg class="ic"><use href="#i-globe"/></svg><span class="switch-val"></span><svg class="ic chev"><use href="#i-right"/></svg></button>
+          <div class="switch-menu" data-key="lang">
+            <button data-val="ru">Русский</button>
+            <button data-val="en">English</button>
+          </div>
         </div>
       </div>
-      <div class="switch" id="switch-lang">
-        <button class="switch-btn" aria-haspopup="true"><svg class="ic"><use href="#i-globe"/></svg><span class="switch-val"></span><svg class="ic chev"><use href="#i-right"/></svg></button>
-        <div class="switch-menu" data-key="lang">
-          <button data-val="ru">Русский</button>
-          <button data-val="en">English</button>
+    </header>
+
+    <!-- Главная: три игры и сводка недели -->
+    <main class="page page-home" id="page-home">
+      <div class="home-hero">
+        <h1 class="logo">MoveVerse<svg class="logo-spark"><use href="#i-sparkle"/></svg></h1>
+        <p class="tagline" data-i18n="home.tagline"></p>
+      </div>
+      <div class="game-cards" id="game-cards"></div>
+      <div class="home-row">
+        <button class="card card-click" data-open="progress">
+          <div class="card-head"><span class="card-title" data-i18n="card.progress"></span><span class="card-more"><span data-i18n="card.more"></span><svg class="ic"><use href="#i-right"/></svg></span></div>
+          <div class="goal-line"><span id="sum-goal-text"></span><span id="sum-streak"></span></div>
+          <div class="goal-bar"><div id="sum-goal-fill"></div></div>
+          <div class="week-chart" id="week-chart"></div>
+        </button>
+        <button class="card card-click" data-open="settings">
+          <div class="card-head"><span class="card-title" data-i18n="card.settings"></span><span class="card-more"><span data-i18n="card.change"></span><svg class="ic"><use href="#i-right"/></svg></span></div>
+          <div class="kv" id="sum-settings"></div>
+          <div class="data-note small" data-i18n="home.privacy"></div>
+        </button>
+      </div>
+    </main>
+
+    <!-- Страница игры: описание, превью, режимы, персонаж, настройки, прогресс -->
+    <main class="page page-game hidden" id="page-game">
+      <div class="g-info">
+        <h1 class="g-title"><svg class="g-icon"><use id="g-icon" href="#i-run"/></svg><span id="g-name"></span></h1>
+        <p class="g-desc" id="g-desc"></p>
+        <ul class="g-benefits" id="g-benefits"></ul>
+        <button id="btn-start" class="btn-play"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="play"></span></button>
+        <div id="menu-error" class="menu-error hidden"></div>
+      </div>
+      <div class="g-preview" id="preview-slot"></div>
+
+      <div class="g-grid">
+        <div class="card c-modes">
+          <div class="card-head"><span class="card-title" data-i18n="card.modes"></span></div>
+          <div class="mode-list" id="g-modes"></div>
+        </div>
+        <div class="card c-char">
+          <div class="card-head"><span class="card-title" data-i18n="card.character"></span>
+            <div class="seg" data-key="character"><button data-val="girl" data-i18n="char.girl"></button><button data-val="guy" data-i18n="char.guy"></button></div>
+          </div>
+          <img id="char-img" alt="" />
+        </div>
+        <div class="card c-train">
+          <div class="card-head"><span class="card-title" data-i18n="card.training"></span></div>
+          <div id="g-train"></div>
+        </div>
+        <button class="card card-click c-prog" data-open="progress">
+          <div class="card-head"><span class="card-title" data-i18n="card.progress"></span><span class="card-more"><span data-i18n="card.more"></span><svg class="ic"><use href="#i-right"/></svg></span></div>
+          <div class="g-prog" id="g-prog"></div>
+        </button>
+        <div class="card c-ctrl">
+          <div class="card-head"><span class="card-title" id="ctrl-title"></span></div>
+          <div class="ctrl-list" id="g-ctrl"></div>
+        </div>
+        <div class="card c-ach">
+          <div class="card-head"><span class="card-title" data-i18n="card.achievements"></span></div>
+          <div class="ach-list" id="g-ach"></div>
         </div>
       </div>
-    </div>
-
-    <div class="menu-top">
-      <div class="brand">
-        <h1 class="logo">NeonFit<svg class="logo-spark"><use href="#i-sparkle"/></svg></h1>
-        <p class="tagline"></p>
-      </div>
-      <button id="btn-start" class="btn-play"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="play"></span></button>
-      <div id="menu-error" class="menu-error hidden"></div>
-    </div>
-
-    <!-- Карточки-сводки: по клику открывается раздел целиком -->
-    <div class="cards">
-      <button class="card card-click" data-open="start">
-        <div class="card-head"><span class="card-title" data-i18n="card.training"></span><span class="card-more"><span data-i18n="card.setup"></span><svg class="ic"><use href="#i-right"/></svg></span></div>
-        <div class="sum-mode" id="sum-mode"></div>
-        <div class="chips" id="sum-chips"></div>
-      </button>
-
-      <button class="card card-click card-character" data-open="character">
-        <div class="card-head"><span class="card-title" data-i18n="card.character"></span><span class="card-more"><span data-i18n="card.choose"></span><svg class="ic"><use href="#i-right"/></svg></span></div>
-        <img id="char-img" alt="" />
-        <div class="char-name" id="char-name"></div>
-      </button>
-
-      <button class="card card-click" data-open="progress">
-        <div class="card-head"><span class="card-title" data-i18n="card.progress"></span><span class="card-more"><span data-i18n="card.more"></span><svg class="ic"><use href="#i-right"/></svg></span></div>
-        <div class="goal-line"><span id="sum-goal-text"></span><span id="sum-streak"></span></div>
-        <div class="goal-bar"><div id="sum-goal-fill"></div></div>
-        <div class="week-chart" id="week-chart"></div>
-      </button>
-
-      <button class="card card-click" data-open="settings">
-        <div class="card-head"><span class="card-title" data-i18n="card.settings"></span><span class="card-more"><span data-i18n="card.change"></span><svg class="ic"><use href="#i-right"/></svg></span></div>
-        <div class="kv" id="sum-settings"></div>
-      </button>
-    </div>
+    </main>
   </section>
 
   <!-- ===================== Разделы меню (открываются поверх) ===================== -->
@@ -157,35 +217,17 @@
 
       <!-- Перед стартом: всё главное в одном окне -->
       <div class="sheet-page" data-page="start">
-        <h2 data-i18n="start.title"></h2>
+        <h2><span data-i18n="start.title"></span> · <span id="start-game"></span></h2>
 
         <div class="opt-label" data-i18n="start.scene"></div>
         <div class="scene-list" data-key="scene">
-          <button class="scene-item" data-val="city"><span class="scene-thumb scene-city"></span><b data-i18n="scene.city"></b></button>
-          <button class="scene-item" data-val="nature"><span class="scene-thumb scene-nature"></span><b data-i18n="scene.nature"></b></button>
+          <button class="scene-item" data-val="city"><span class="scene-thumb scene-city"></span><span><b data-i18n="scene.city"></b><small data-i18n="scene.city.desc"></small></span></button>
+          <button class="scene-item" data-val="nature"><span class="scene-thumb scene-nature"></span><span><b data-i18n="scene.nature"></b><small data-i18n="scene.nature.desc"></small></span></button>
         </div>
 
         <div class="opt-label" data-i18n="start.mode"></div>
-        <div class="mode-list two" data-key="mode">
-          <button class="mode-item" data-val="training">
-            <span class="thumb thumb-2"><svg class="ic"><use href="#i-dumbbell"/></svg></span>
-            <span><b data-i18n="mode.training"></b><small data-i18n="mode.training.desc"></small></span>
-          </button>
-          <button class="mode-item" data-val="classic">
-            <span class="thumb thumb-1"><svg class="ic"><use href="#i-bolt"/></svg></span>
-            <span><b data-i18n="mode.classic"></b><small data-i18n="mode.classic.desc"></small></span>
-          </button>
-        </div>
-        <div class="row row-split" id="group-duration">
-          <span class="row-label" data-i18n="start.duration"></span>
-          <div class="seg" data-key="duration">
-            <button data-val="120" data-i18n="min2"></button>
-            <button data-val="180" data-i18n="min3"></button>
-            <button data-val="300" data-i18n="min5"></button>
-            <button data-val="600" data-i18n="min10"></button>
-            <button data-val="900" data-i18n="min15"></button>
-          </div>
-        </div>
+        <div class="mode-list two" id="start-modes"></div>
+        <div class="start-train" id="start-train"></div>
 
         <div class="opt-grid">
           <div>
